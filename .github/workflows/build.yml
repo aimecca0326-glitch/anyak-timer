@@ -1,0 +1,60 @@
+name: APK 만들기
+
+# 코드를 올릴 때마다 자동으로 APK 를 만든다.
+# 수동으로 돌리고 싶으면 Actions 탭에서 "Run workflow" 를 누르면 된다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 코드 받기
+        uses: actions/checkout@v4
+
+      - name: 자바 준비
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 안드로이드 SDK 준비
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle 준비
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: APK 빌드
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: APK 이름 바꾸기
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk out/anyak-timer.apk
+          ls -lh out/
+
+      - name: APK 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: anyak-timer-apk
+          path: out/anyak-timer.apk
+          retention-days: 90
+
+      - name: 최신 APK 를 Release 로 내보내기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: 안약 타이머 최신 APK
+          body: |
+            폰에서 아래 anyak-timer.apk 를 눌러 받으면 바로 설치됩니다.
+
+            설치가 막히면 "출처를 알 수 없는 앱" 허용을 한 번 켜주세요.
+          files: out/anyak-timer.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

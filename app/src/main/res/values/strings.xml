@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">안약 타이머</string>
+
+    <string name="gear">⚙</string>
+    <string name="drop_emoji">💧</string>
+
+    <string name="ready">준비됨</string>
+    <string name="left">남은 시간</string>
+    <string name="start">시작</string>
+    <string name="cancel">취소</string>
+    <string name="close">닫기</string>
+
+    <string name="hint_idle">안약 넣고 시작을 누르세요</string>
+    <string name="hint_running">앱을 꺼도 알람이 울립니다</string>
+
+    <string name="running_title">안약 타이머</string>
+
+    <string name="alarm_title">안약 시간</string>
+    <string name="alarm_body">다음 안약을 넣으세요</string>
+    <string name="alarm_stop">껐습니다</string>
+    <string name="alarm_again">다시 시작</string>
+
+    <string name="pick_minutes">몇 분으로 할까요</string>
+
+    <string name="channel_running">진행 중</string>
+    <string name="channel_running_desc">타이머가 도는 동안 남은 시간을 보여줍니다</string>
+    <string name="channel_alarm">알람</string>
+    <string name="channel_alarm_desc">시간이 다 됐을 때 소리와 진동으로 알립니다</string>
+
+    <string name="need_exact_title">알람 권한이 필요합니다</string>
+    <string name="need_exact_body">정확한 시각에 울리려면 권한이 하나 필요합니다.\n\n설정 화면이 열리면 \"알람 및 리마인더\"를 켜주세요. 한 번만 하면 됩니다.</string>
+    <string name="open_settings">설정 열기</string>
+</resources>
