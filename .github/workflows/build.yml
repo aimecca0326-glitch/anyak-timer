@@ -21,8 +21,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: 안드로이드 SDK 준비
-        uses: android-actions/setup-android@v3
+      # 러너에 안드로이드 SDK 가 이미 깔려 있다. 따로 설치하면 오히려 충돌난다.
+      - name: 안드로이드 SDK 라이선스 동의
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Gradle 준비
         uses: gradle/actions/setup-gradle@v4
