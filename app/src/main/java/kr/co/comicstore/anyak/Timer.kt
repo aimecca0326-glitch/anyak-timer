@@ -20,7 +20,7 @@ import android.os.Build
 object Timer {
 
     const val CHANNEL_RUNNING = "anyak_running"   // 진행 중 표시용 (소리 없음)
-    const val CHANNEL_ALARM = "anyak_alarm"       // 시간 됐을 때 (소리·진동)
+    const val CHANNEL_ALARM = "anyak_alarm2"      // 시간 됐을 때 (소리·진동은 서비스가 냄)
 
     const val NOTI_RUNNING = 1
     const val NOTI_ALARM = 2
@@ -175,6 +175,8 @@ object Timer {
             }
         )
 
+        nm.deleteNotificationChannel("anyak_alarm")    // 예전 판 채널 (진동이 박혀 있음)
+
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ALARM,
@@ -182,8 +184,7 @@ object Timer {
                 NotificationManager.IMPORTANCE_HIGH     // 소리·진동·화면 위로
             ).apply {
                 description = ctx.getString(R.string.channel_alarm_desc)
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0, 500, 200, 500, 200, 500)
+                enableVibration(false)                  // 진동은 서비스가 직접 낸다
                 setBypassDnd(true)                      // 방해금지 모드도 뚫는다
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 setSound(null, null)                    // 소리는 알람 화면에서 직접 낸다

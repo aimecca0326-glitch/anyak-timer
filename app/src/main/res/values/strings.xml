@@ -17,7 +17,8 @@
 
     <string name="alarm_title">안약 시간</string>
     <string name="alarm_body">다음 안약을 넣으세요</string>
-    <string name="alarm_stop">껐습니다</string>
+    <string name="alarm_stop">끄기</string>
+    <string name="alarm_stop_short">끄기</string>
     <string name="alarm_again">다시 시작</string>
 
     <string name="label_h">시간</string>

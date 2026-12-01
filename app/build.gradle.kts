@@ -11,8 +11,8 @@ android {
         applicationId = "kr.co.comicstore.anyak"
         minSdk = 26          // 안드로이드 8.0 이상
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     // 클라우드에서 빌드할 때마다 같은 키로 서명해야 폰에 덮어 깔 수 있다.

@@ -1,30 +1,32 @@
 package kr.co.comicstore.anyak
 
 import android.app.KeyguardManager
-import android.app.NotificationManager
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import kr.co.comicstore.anyak.databinding.ActivityAlarmBinding
 
 /**
- * 시간이 다 됐을 때 뜨는 알람 화면.
- * 잠금화면을 덮고 올라오며, 소리는 "알람 전용" 통로로 낸다.
- * 그래서 유튜브 같은 다른 앱 소리에 묻히지 않고, 무음·방해금지 모드도 뚫는다.
+ * 시간이 다 됐을 때 잠금화면을 덮고 뜨는 알람 화면.
+ * 소리·진동은 여기서 내지 않는다 — AlarmService 가 낸다.
+ * 이 화면은 끄기 / 다시 시작 단추만 맡는다.
  */
 class AlarmActivity : AppCompatActivity() {
 
     private lateinit var ui: ActivityAlarmBinding
-    private var player: MediaPlayer? = null
-    private var vibrator: Vibrator? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** 알림의 「끄기」로 껐으면 이 화면도 스스로 닫힌다 */
+    private val watch = object : Runnable {
+        override fun run() {
+            if (!AlarmService.ringing) { finish(); return }
+            handler.postDelayed(this, 500)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,18 +36,23 @@ class AlarmActivity : AppCompatActivity() {
         setContentView(ui.root)
 
         ui.stop.setOnClickListener {
-            stopEverything()
+            AlarmService.stop(this)
             finish()
         }
 
         ui.snooze.setOnClickListener {
-            stopEverything()
+            AlarmService.stop(this)
             Timer.start(this, Timer.savedSeconds(this))
             finish()
         }
 
-        startSound()
-        startVibration()
+        // 서비스가 막 시작되는 중일 수 있으니 잠깐 기다렸다가 지켜본다
+        handler.postDelayed(watch, 2000)
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(watch)
+        super.onDestroy()
     }
 
     /** 화면이 꺼져 있어도 켜고, 잠금화면 위에 뜨게 한다 */
@@ -64,57 +71,6 @@ class AlarmActivity : AppCompatActivity() {
             )
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-    }
-
-    private fun startSound() {
-        try {
-            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                ?: return
-
-            player = MediaPlayer().apply {
-                setDataSource(this@AlarmActivity, uri)
-                // USAGE_ALARM 이 핵심 — 알람 전용 통로로 나간다
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                isLooping = true
-                prepare()
-                start()
-            }
-        } catch (e: Exception) {
-            // 소리를 못 내도 진동과 화면은 그대로 동작한다
-        }
-    }
-
-    private fun startVibration() {
-        try {
-            vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            }
-            val pattern = longArrayOf(0, 600, 300, 600, 300, 600, 900)
-            vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
-        } catch (e: Exception) {
-        }
-    }
-
-    private fun stopEverything() {
-        try { player?.stop(); player?.release() } catch (e: Exception) {}
-        player = null
-        try { vibrator?.cancel() } catch (e: Exception) {}
-        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-            .cancel(Timer.NOTI_ALARM)
-    }
-
-    override fun onDestroy() {
-        stopEverything()
-        super.onDestroy()
     }
 
     /** 뒤로가기로는 못 끄게 — 버튼을 눌러야 꺼진다 */
