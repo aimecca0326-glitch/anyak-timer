@@ -28,12 +28,23 @@ android {
                 keyPassword = ksPw
                 storeType = "pkcs12"
             }
+            // 플레이스토어에 올리는 출시용(AAB)도 같은 키로 서명한다 (구글이 말하는 "업로드 키")
+            create("release") {
+                storeFile = file(ks)
+                storePassword = ksPw
+                keyAlias = "anyak"
+                keyPassword = ksPw
+                storeType = "pkcs12"
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (ks != null && ksPw != null && file(ks).exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
