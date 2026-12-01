@@ -34,7 +34,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # 매번 같은 키로 서명 — 그래야 폰에 덮어 깔린다
+      - name: 서명 키 꺼내기
+        run: echo "${{ secrets.SIGN_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/anyak.p12"
+
       - name: APK 빌드
+        env:
+          SIGN_KEYSTORE: ${{ runner.temp }}/anyak.p12
+          SIGN_PASSWORD: ${{ secrets.SIGN_PASSWORD }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: APK 이름 바꾸기

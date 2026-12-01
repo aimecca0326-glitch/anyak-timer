@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">안약 타이머</string>
 
-    <string name="gear">⚙</string>
     <string name="drop_emoji">💧</string>
 
     <string name="ready">준비됨</string>
@@ -21,7 +20,11 @@
     <string name="alarm_stop">껐습니다</string>
     <string name="alarm_again">다시 시작</string>
 
-    <string name="pick_minutes">몇 분으로 할까요</string>
+    <string name="label_h">시간</string>
+    <string name="label_m">분</string>
+    <string name="label_s">초</string>
+    <string name="colon">:</string>
+    <string name="need_time">시간을 정해주세요</string>
 
     <string name="channel_running">진행 중</string>
     <string name="channel_running_desc">타이머가 도는 동안 남은 시간을 보여줍니다</string>

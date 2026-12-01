@@ -40,7 +40,7 @@ class AlarmActivity : AppCompatActivity() {
 
         ui.snooze.setOnClickListener {
             stopEverything()
-            Timer.start(this, Timer.savedMinutes(this))
+            Timer.start(this, Timer.savedSeconds(this))
             finish()
         }
 

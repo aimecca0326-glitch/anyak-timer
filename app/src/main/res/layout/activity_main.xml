@@ -6,73 +6,186 @@
     android:background="@color/bg"
     android:fitsSystemWindows="true">
 
-    <!-- 위쪽: 제목과 설정 -->
-    <RelativeLayout
+    <!-- 위쪽: 제목 -->
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="18dp"
+        android:gravity="center"
+        android:text="@string/app_name"
+        android:textColor="@color/dim"
+        android:textSize="16sp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:text="@string/app_name"
-            android:textColor="@color/dim"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/settings"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="56dp"
-            android:layout_height="48dp"
-            android:layout_alignParentEnd="true"
-            android:text="@string/gear"
-            android:textColor="@color/dim"
-            android:textSize="20sp" />
-    </RelativeLayout>
-
-    <!-- 가운데: 큰 숫자 -->
-    <LinearLayout
+    <!-- 가운데: 시간 고르기 (멈춰 있을 때) / 남은 시간 (돌아갈 때) -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center">
+        android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="5:00"
-            android:textColor="@color/fg"
-            android:textSize="86sp"
-            android:textStyle="bold"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="-0.03" />
+        <!-- 멈춰 있을 때 -->
+        <LinearLayout
+            android:id="@+id/pickArea"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center">
 
-        <TextView
-            android:id="@+id/sub"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/ready"
-            android:textColor="@color/dim"
-            android:textSize="16sp" />
-    </LinearLayout>
+            <!-- 칸 이름 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
 
-    <!-- 아래: 큰 버튼 -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/label_h"
+                    android:textColor="@color/dim"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <View android:layout_width="24dp" android:layout_height="1dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/label_m"
+                    android:textColor="@color/dim"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <View android:layout_width="24dp" android:layout_height="1dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/label_s"
+                    android:textColor="@color/dim"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- 숫자 바퀴 세 개 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
+
+                <NumberPicker
+                    android:id="@+id/pickH"
+                    android:layout_width="0dp"
+                    android:layout_height="300dp"
+                    android:layout_weight="1"
+                    android:theme="@style/Picker"
+                    android:descendantFocusability="blocksDescendants" />
+
+                <TextView
+                    android:layout_width="24dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/colon"
+                    android:textColor="@color/fg"
+                    android:textSize="40sp"
+                    android:textStyle="bold" />
+
+                <NumberPicker
+                    android:id="@+id/pickM"
+                    android:layout_width="0dp"
+                    android:layout_height="300dp"
+                    android:layout_weight="1"
+                    android:theme="@style/Picker"
+                    android:descendantFocusability="blocksDescendants" />
+
+                <TextView
+                    android:layout_width="24dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/colon"
+                    android:textColor="@color/fg"
+                    android:textSize="40sp"
+                    android:textStyle="bold" />
+
+                <NumberPicker
+                    android:id="@+id/pickS"
+                    android:layout_width="0dp"
+                    android:layout_height="300dp"
+                    android:layout_weight="1"
+                    android:theme="@style/Picker"
+                    android:descendantFocusability="blocksDescendants" />
+            </LinearLayout>
+
+            <!-- 바로 고르는 단추 -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/presets"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <!-- 돌아갈 때 -->
+        <LinearLayout
+            android:id="@+id/runArea"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="05:00"
+                android:textColor="@color/fg"
+                android:textSize="88sp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="-0.02" />
+
+            <TextView
+                android:id="@+id/sub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/left"
+                android:textColor="@color/dim"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- 아래: 큰 동그란 단추 -->
     <Button
         android:id="@+id/main"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="20dp"
-        android:paddingTop="22dp"
-        android:paddingBottom="22dp"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/start_bg"
+        android:stateListAnimator="@null"
         android:text="@string/start"
-        android:textSize="22sp"
+        android:textSize="24sp"
         android:textStyle="bold"
-        android:textColor="@color/on_accent"
-        android:backgroundTint="@color/accent" />
+        android:textColor="@color/on_accent" />
 
     <TextView
         android:id="@+id/hint"
@@ -84,7 +197,6 @@
         android:gravity="center"
         android:text="@string/hint_idle"
         android:textColor="@color/dim"
-        android:textSize="13sp"
-        android:lineSpacingMultiplier="1.4" />
+        android:textSize="13sp" />
 
 </LinearLayout>

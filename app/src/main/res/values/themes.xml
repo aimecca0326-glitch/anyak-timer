@@ -7,4 +7,13 @@
         <item name="colorPrimary">@color/accent</item>
         <item name="colorAccent">@color/accent</item>
     </style>
+
+    <!-- 숫자 바퀴: 흰 글씨, 가운데 줄 없음 -->
+    <style name="Picker" parent="">
+        <item name="android:textColorPrimary">@color/fg</item>
+        <item name="android:textColorSecondary">@color/faint</item>
+        <item name="colorControlNormal">@android:color/transparent</item>
+        <item name="android:colorControlNormal">@android:color/transparent</item>
+        <item name="android:textSize">44sp</item>
+    </style>
 </resources>

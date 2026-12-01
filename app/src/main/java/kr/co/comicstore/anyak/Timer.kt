@@ -27,12 +27,14 @@ object Timer {
 
     private const val PREFS = "anyak"
     private const val KEY_END_AT = "endAt"
-    private const val KEY_MINUTES = "minutes"
+    private const val KEY_SECONDS = "seconds"
+    private const val KEY_OLD_MINUTES = "minutes"   // 예전 판이 쓰던 값
 
-    /** 타이머 시작 — 지정한 분 뒤에 울리도록 OS 에 등록한다 */
-    fun start(ctx: Context, minutes: Int) {
-        val endAt = System.currentTimeMillis() + minutes * 60_000L
-        saveEndAt(ctx, endAt, minutes)
+    /** 타이머 시작 — 지정한 초 뒤에 울리도록 OS 에 등록한다 */
+    fun start(ctx: Context, seconds: Int) {
+        val secs = seconds.coerceAtLeast(1)
+        val endAt = System.currentTimeMillis() + secs * 1000L
+        saveEndAt(ctx, endAt, secs)
         scheduleAlarm(ctx, endAt)
         showRunningNotification(ctx, endAt)
     }
@@ -59,10 +61,15 @@ object Timer {
         return if (saved > System.currentTimeMillis()) saved else 0L
     }
 
-    fun savedMinutes(ctx: Context): Int = prefs(ctx).getInt(KEY_MINUTES, 5)
+    /** 마지막에 쓴 시간(초). 처음엔 5분 */
+    fun savedSeconds(ctx: Context): Int {
+        val p = prefs(ctx)
+        if (p.contains(KEY_SECONDS)) return p.getInt(KEY_SECONDS, 300)
+        return p.getInt(KEY_OLD_MINUTES, 5) * 60
+    }
 
-    fun saveMinutes(ctx: Context, minutes: Int) {
-        prefs(ctx).edit().putInt(KEY_MINUTES, minutes).apply()
+    fun saveSeconds(ctx: Context, seconds: Int) {
+        prefs(ctx).edit().putInt(KEY_SECONDS, seconds).apply()
     }
 
     /** 폰을 다시 켠 뒤 호출 — 아직 시간이 남았으면 알람을 다시 건다 */
@@ -78,10 +85,10 @@ object Timer {
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun saveEndAt(ctx: Context, endAt: Long, minutes: Int) {
+    private fun saveEndAt(ctx: Context, endAt: Long, seconds: Int) {
         prefs(ctx).edit()
             .putLong(KEY_END_AT, endAt)
-            .putInt(KEY_MINUTES, minutes)
+            .putInt(KEY_SECONDS, seconds)
             .apply()
     }
 

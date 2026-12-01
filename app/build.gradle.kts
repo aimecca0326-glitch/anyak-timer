@@ -11,8 +11,24 @@ android {
         applicationId = "kr.co.comicstore.anyak"
         minSdk = 26          // 안드로이드 8.0 이상
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    // 클라우드에서 빌드할 때마다 같은 키로 서명해야 폰에 덮어 깔 수 있다.
+    // 키는 GitHub 비밀값으로 들어오고, 없으면(PC 빌드 등) 기본 디버그 키를 쓴다.
+    val ks = System.getenv("SIGN_KEYSTORE")
+    val ksPw = System.getenv("SIGN_PASSWORD")
+    if (ks != null && ksPw != null && file(ks).exists()) {
+        signingConfigs {
+            getByName("debug") {
+                storeFile = file(ks)
+                storePassword = ksPw
+                keyAlias = "anyak"
+                keyPassword = ksPw
+                storeType = "pkcs12"
+            }
+        }
     }
 
     buildTypes {

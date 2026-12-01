@@ -11,6 +11,12 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.util.TypedValue
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.NumberPicker
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -19,14 +25,18 @@ import kr.co.comicstore.anyak.databinding.ActivityMainBinding
 
 /**
  * 화면은 이것 하나뿐이다.
- * 큰 숫자와 버튼 하나. 설정은 분만 바꾼다.
+ * 멈춰 있을 때: 시간·분·초 숫자 바퀴 + 바로 고르는 단추 + 큰 시작 단추
+ * 돌아갈 때:   남은 시간을 크게 + 취소 단추
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var ui: ActivityMainBinding
     private val tick = Handler(Looper.getMainLooper())
 
-    /** 화면에 보이는 동안만 1초마다 숫자를 새로 그린다 */
+    /** 바로 고르는 단추 (초) */
+    private val presets = intArrayOf(5 * 60, 10 * 60, 15 * 60, 30 * 60)
+
+    /** 화면에 보이는 동안만 숫자를 새로 그린다 */
     private val refresh = object : Runnable {
         override fun run() {
             render()
@@ -45,20 +55,30 @@ class MainActivity : AppCompatActivity() {
         Timer.createChannels(this)
         askNotificationPermission()
 
+        setupPicker(ui.pickH, 99)
+        setupPicker(ui.pickM, 59)
+        setupPicker(ui.pickS, 59)
+        setupPresets()
+        showSeconds(Timer.savedSeconds(this))
+
         ui.main.setOnClickListener {
             if (Timer.endAt(this) > 0L) {
                 Timer.cancel(this)
+                showSeconds(Timer.savedSeconds(this))
             } else {
+                val secs = pickedSeconds()
+                if (secs <= 0) {
+                    Toast.makeText(this, R.string.need_time, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 if (!canScheduleExactAlarm()) {
                     askExactAlarmPermission()
                     return@setOnClickListener
                 }
-                Timer.start(this, Timer.savedMinutes(this))
+                Timer.start(this, secs)
             }
             render()
         }
-
-        ui.settings.setOnClickListener { showMinutesDialog() }
 
         render()
     }
@@ -73,49 +93,109 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    /* ---------------- 숫자 바퀴 ---------------- */
+
+    private fun setupPicker(p: NumberPicker, max: Int) {
+        p.minValue = 0
+        p.maxValue = max
+        // 글자로 미리 넣어둬야 처음부터 "05" 처럼 두 자리로 보인다
+        p.displayedValues = Array(max + 1) { String.format("%02d", it) }
+        p.wrapSelectorWheel = true
+        p.descendantFocusability = NumberPicker.FOCUS_BLOCK_DESCENDANTS
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            p.textSize = sp(46f)
+            p.textColor = ContextCompat.getColor(this, R.color.fg)
+            p.selectionDividerHeight = 0
+        }
+        p.setOnValueChangedListener { _, _, _ -> markPreset() }
+    }
+
+    private fun pickedSeconds(): Int =
+        ui.pickH.value * 3600 + ui.pickM.value * 60 + ui.pickS.value
+
+    private fun showSeconds(total: Int) {
+        ui.pickH.value = (total / 3600).coerceIn(0, 99)
+        ui.pickM.value = (total % 3600) / 60
+        ui.pickS.value = total % 60
+        markPreset()
+    }
+
+    /* ---------------- 바로 고르는 단추 ---------------- */
+
+    private fun setupPresets() {
+        val gap = dp(10)
+        presets.forEach { secs ->
+            val b = Button(this).apply {
+                text = hms(secs)
+                isAllCaps = false
+                textSize = 17f
+                setTextColor(ContextCompat.getColor(context, R.color.fg))
+                background = ContextCompat.getDrawable(context, R.drawable.chip_bg)
+                stateListAnimator = null
+                minWidth = dp(112)
+                setPadding(dp(18), 0, dp(18), 0)
+                tag = secs
+                setOnClickListener { showSeconds(secs) }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(56)
+            ).apply { marginEnd = gap }
+            ui.presets.addView(b, lp)
+        }
+    }
+
+    /** 지금 바퀴 값과 같은 단추는 테두리 색을 바꿔 표시 */
+    private fun markPreset() {
+        val now = pickedSeconds()
+        for (i in 0 until ui.presets.childCount) {
+            val b = ui.presets.getChildAt(i) as Button
+            val on = b.tag == now
+            b.setTextColor(ContextCompat.getColor(this, if (on) R.color.accent else R.color.fg))
+        }
+    }
+
     /* ---------------- 화면 그리기 ---------------- */
 
     private fun render() {
         val endAt = Timer.endAt(this)
-        val minutes = Timer.savedMinutes(this)
 
         if (endAt == 0L) {
-            ui.time.text = String.format("%d:00", minutes)
-            ui.sub.setText(R.string.ready)
+            if (ui.runArea.visibility == View.VISIBLE) {
+                // 방금 끝났거나 취소됨 → 바퀴를 마지막 값으로 되돌린다
+                showSeconds(Timer.savedSeconds(this))
+            }
+            ui.pickArea.visibility = View.VISIBLE
+            ui.runArea.visibility = View.GONE
             ui.main.setText(R.string.start)
+            ui.main.setBackgroundResource(R.drawable.start_bg)
+            ui.main.setTextColor(ContextCompat.getColor(this, R.color.on_accent))
             ui.hint.setText(R.string.hint_idle)
         } else {
             val left = endAt - System.currentTimeMillis()
-            ui.time.text = mmss(left)
-            ui.sub.setText(R.string.left)
+            ui.pickArea.visibility = View.GONE
+            ui.runArea.visibility = View.VISIBLE
+            ui.time.text = hms(((left + 999) / 1000).toInt())
             ui.main.setText(R.string.cancel)
+            ui.main.setBackgroundResource(R.drawable.cancel_bg)
+            ui.main.setTextColor(ContextCompat.getColor(this, R.color.fg))
             ui.hint.setText(R.string.hint_running)
         }
     }
 
-    private fun mmss(ms: Long): String {
-        val s = (ms / 1000).coerceAtLeast(0)
-        return String.format("%d:%02d", s / 60, s % 60)
+    /** 1시간 넘으면 01:05:00, 아니면 05:00 */
+    private fun hms(totalSecs: Int): String {
+        val t = totalSecs.coerceAtLeast(0)
+        val h = t / 3600
+        val m = (t % 3600) / 60
+        val s = t % 60
+        return if (h > 0) String.format("%02d:%02d:%02d", h, m, s)
+        else String.format("%02d:%02d", m, s)
     }
 
-    /* ---------------- 설정 ---------------- */
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
-    private fun showMinutesDialog() {
-        val choices = arrayOf("1분", "3분", "5분", "10분", "15분", "20분", "30분")
-        val values = intArrayOf(1, 3, 5, 10, 15, 20, 30)
-        val now = Timer.savedMinutes(this)
-        val checked = values.indexOf(now).let { if (it < 0) 2 else it }
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.pick_minutes)
-            .setSingleChoiceItems(choices, checked) { dialog, which ->
-                Timer.saveMinutes(this, values[which])
-                render()
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.close, null)
-            .show()
-    }
+    private fun sp(v: Float): Float =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics)
 
     /* ---------------- 권한 ---------------- */
 
