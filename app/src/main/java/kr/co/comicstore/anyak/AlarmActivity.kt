@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowManager
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import kr.co.comicstore.anyak.databinding.ActivityAlarmBinding
 
@@ -46,6 +47,11 @@ class AlarmActivity : AppCompatActivity() {
             finish()
         }
 
+        // 뒤로가기로는 못 끄게 — 단추를 눌러야 꺼진다 (안드로이드 16 방식)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { }
+        })
+
         // 서비스가 막 시작되는 중일 수 있으니 잠깐 기다렸다가 지켜본다
         handler.postDelayed(watch, 2000)
     }
@@ -73,9 +79,4 @@ class AlarmActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    /** 뒤로가기로는 못 끄게 — 버튼을 눌러야 꺼진다 */
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        // 아무것도 하지 않는다
-    }
 }
